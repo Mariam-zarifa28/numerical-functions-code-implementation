@@ -85,10 +85,11 @@ public class RootFinding {
             }
 
             // Bisection stops when the interval is small.
-            // False Position stops when the estimate stops changing.
+            // False Position stops when the estimate stops changing
+            // and f(c) is small.
             boolean done = fc == 0
                     || (falsePosition
-                    ? Math.abs(c - previousC) <= tol
+                    ? Math.abs(c - previousC) <= tol && Math.abs(fc) <= tol
                     : error <= tol);
 
             if (done) {
