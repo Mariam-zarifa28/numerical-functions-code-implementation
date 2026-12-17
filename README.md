@@ -106,7 +106,7 @@ NumericalMethodsProject/
 
 ### Using the Terminal
 
-Navigate to the `src` directory and compile the project:
+Navigate to the `Numerical` directory and compile the project:
 
 ```bash
 javac *.java
