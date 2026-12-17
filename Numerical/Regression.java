@@ -101,7 +101,10 @@ public class Regression {
                 : Math.exp(intercept);
 
         double b = slope;
-
+if (type != 5 && (a < Double.MIN_NORMAL || !Double.isFinite(a))) {
+    throw new ArithmeticException(
+        "Coefficient a is out of range. Use smaller x values.");
+}
         if (!Double.isFinite(a) || !Double.isFinite(b)) {
 
             throw new ArithmeticException(
