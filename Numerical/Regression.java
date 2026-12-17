@@ -170,7 +170,11 @@ public class Regression {
                 x[i], y[i], predicted, error
             );
         }
-
+        if (!Double.isFinite(sse) || !Double.isFinite(sst)) {
+            throw new ArithmeticException(
+                "The y values are too large to calculate SSE and R^2."
+            );
+        }
         // SSE
         System.out.printf(
             "%nSum of Squared Errors (SSE) = %.6f%n",
