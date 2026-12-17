@@ -1,1 +1,312 @@
 
+import java.util.function.DoubleUnaryOperator;
+
+public class RootFinding {
+
+    // ================= Bisection and False Position =================
+
+    public static void bracketing(boolean falsePosition) {
+
+        DoubleUnaryOperator f =
+            FunctionParser.readFunction("f(x) = ");
+
+        double a = InputHelper.readDouble("Lower bound a: ");
+        double b = InputHelper.readDouble("Upper bound b: ");
+
+        if (a >= b) {
+            throw new IllegalArgumentException("a must be less than b.");
+        }
+
+        double tol = InputHelper.readTolerance();
+        int max = InputHelper.readMaxIterations();
+
+        double fa = FunctionParser.eval(f, a);
+        double fb = FunctionParser.eval(f, b);
+
+        if (fa == 0) {
+            System.out.println("Root = " + a);
+            return;
+        }
+
+        if (fb == 0) {
+            System.out.println("Root = " + b);
+            return;
+        }
+
+        if (Math.signum(fa) == Math.signum(fb)) {
+
+            throw new IllegalArgumentException(
+                "f(a) and f(b) must have opposite signs."
+            );
+        }
+
+        System.out.println(
+            falsePosition ? "\nFALSE POSITION METHOD" : "\nBISECTION METHOD"
+        );
+
+        System.out.printf(
+            "%-5s %-14s %-14s %-14s %-14s %-14s%n",
+            "i", "a", "b", "c", "f(c)", "error"
+        );
+
+        double c = 0;
+
+        for (int i = 1; i <= max; i++) {
+
+            double previousWidth = (b - a) / 2.0;
+
+            if (falsePosition) {
+
+                double denominator = fb - fa;
+
+                if (!Double.isFinite(denominator) || denominator == 0) {
+                    throw new ArithmeticException(
+                        "False Position denominator is zero or invalid."
+                    );
+                }
+
+                c = a - fa * (b - a) / denominator;
+
+            } else {
+
+                c = a / 2.0 + b / 2.0;
+            }
+
+            if (!Double.isFinite(c) || c <= a || c >= b) {
+
+                throw new ArithmeticException(
+                    "Numerical stagnation. Try a different interval."
+                );
+            }
+
+            double fc = FunctionParser.eval(f, c);
+
+            double error = previousWidth;
+
+            System.out.printf(
+                "%-5d %-14.8f %-14.8f %-14.8f %-14.6e %-14.6e%n",
+                i, a, b, c, fc, error
+            );
+
+            if (fc == 0 || Math.abs(fc) <= tol || error <= tol) {
+
+                System.out.printf(
+                    "Root = %.10f%nIterations = %d%n",
+                    c, i
+                );
+
+                return;
+            }
+
+            if (Math.signum(fa) != Math.signum(fc)) {
+
+                b = c;
+                fb = fc;
+
+            } else {
+
+                a = c;
+                fa = fc;
+            }
+        }
+
+        System.out.printf(
+            "Maximum iterations reached. Last approximation = %.10f%n",
+            c
+        );
+    }
+
+    // ================= Newton-Raphson =================
+
+    public static void newton() {
+
+        DoubleUnaryOperator f =
+            FunctionParser.readFunction("f(x) = ");
+
+        String derivative = InputHelper.readLine(
+            "f'(x) = (press Enter for numerical derivative): "
+        );
+
+        DoubleUnaryOperator df;
+
+        if (derivative.isEmpty()) {
+
+            // Central difference with adaptive step size
+            df = x -> {
+
+                double h = Math.cbrt(Math.ulp(1.0))
+                    * Math.max(1.0, Math.abs(x));
+
+                double left = FunctionParser.eval(f, x - h);
+                double right = FunctionParser.eval(f, x + h);
+
+                return (right - left) / (2.0 * h);
+            };
+
+        } else {
+
+            df = FunctionParser.parse(derivative);
+        }
+
+        double x = InputHelper.readDouble("Initial guess x0: ");
+
+        double tol = InputHelper.readTolerance();
+
+        int max = InputHelper.readMaxIterations();
+
+        System.out.println("\nNEWTON-RAPHSON METHOD");
+
+        System.out.printf(
+            "%-5s %-16s %-16s %-16s%n",
+            "i", "x", "f(x)", "error"
+        );
+
+        for (int i = 1; i <= max; i++) {
+
+            double fx = FunctionParser.eval(f, x);
+
+            if (Math.abs(fx) <= tol) {
+
+                System.out.printf("Root = %.10f%n", x);
+                return;
+            }
+
+            double d = FunctionParser.eval(df, x);
+
+            if (Math.abs(d) < 1e-12) {
+
+                throw new ArithmeticException(
+                    "Derivative is too close to zero. Try another initial guess."
+                );
+            }
+
+            double next = x - fx / d;
+
+            if (!Double.isFinite(next)) {
+
+                throw new ArithmeticException(
+                    "Newton-Raphson produced a non-finite value."
+                );
+            }
+
+            double error = Math.abs(next - x);
+
+            double nextFx = FunctionParser.eval(f, next);
+
+            System.out.printf(
+                "%-5d %-16.8f %-16.6e %-16.6e%n",
+                i, next, nextFx, error
+            );
+
+            x = next;
+
+            if (Math.abs(nextFx) <= tol || error <= tol) {
+
+                System.out.printf(
+                    "Root = %.10f%nIterations = %d%n",
+                    x, i
+                );
+
+                return;
+            }
+        }
+
+        System.out.printf(
+            "Did not converge. Last approximation = %.10f%n",
+            x
+        );
+    }
+
+    // ================= Secant Method =================
+
+    public static void secant() {
+
+        DoubleUnaryOperator f =
+            FunctionParser.readFunction("f(x) = ");
+
+        double x0 = InputHelper.readDouble("First guess x0: ");
+        double x1 = InputHelper.readDouble("Second guess x1: ");
+
+        if (x0 == x1) {
+
+            throw new IllegalArgumentException(
+                "x0 and x1 must be different."
+            );
+        }
+
+        double tol = InputHelper.readTolerance();
+
+        int max = InputHelper.readMaxIterations();
+
+        System.out.println("\nSECANT METHOD");
+
+        System.out.printf(
+            "%-5s %-16s %-16s %-16s%n",
+            "i", "x", "f(x)", "error"
+        );
+
+        for (int i = 1; i <= max; i++) {
+
+            double f0 = FunctionParser.eval(f, x0);
+            double f1 = FunctionParser.eval(f, x1);
+
+            if (Math.abs(f1) <= tol) {
+
+                System.out.printf("Root = %.10f%n", x1);
+                return;
+            }
+
+            double denominator = f1 - f0;
+
+            double scale = Math.max(
+                1.0,
+                Math.max(Math.abs(f0), Math.abs(f1))
+            );
+
+            if (Math.abs(denominator) <= 1e-12 * scale) {
+
+                throw new ArithmeticException(
+                    "Secant denominator is too close to zero."
+                );
+            }
+
+            double x2 = x1 -
+                f1 * (x1 - x0) / denominator;
+
+            if (!Double.isFinite(x2)) {
+
+                throw new ArithmeticException(
+                    "Secant method produced a non-finite value."
+                );
+            }
+
+            double error = Math.abs(x2 - x1);
+
+            double f2 = FunctionParser.eval(f, x2);
+
+            System.out.printf(
+                "%-5d %-16.8f %-16.6e %-16.6e%n",
+                i, x2, f2, error
+            );
+
+            x0 = x1;
+            x1 = x2;
+
+            if (Math.abs(f2) <= tol || error <= tol) {
+
+                System.out.printf(
+                    "Root = %.10f%nIterations = %d%n",
+                    x2, i
+                );
+
+                return;
+            }
+        }
+
+        System.out.printf(
+            "Did not converge. Last approximation = %.10f%n",
+            x1
+        );
+    }
+}
+
