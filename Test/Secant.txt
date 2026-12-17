@@ -1,1 +1,17 @@
+Test 1:
+Function: x^2-16
+x0: 3
+x1: 5
 
+Test 2:
+Function: x^3-x-2
+x0: 1
+x1: 2
+
+Test 3:
+Function: cos(x)-x
+x0: 0
+x1: 1
+
+Tolerance: 0.0001
+Max Iterations: 1000
