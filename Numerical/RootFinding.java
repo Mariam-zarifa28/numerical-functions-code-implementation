@@ -91,16 +91,20 @@ public class RootFinding {
                     "No root found: possible discontinuity near x = " + c
                 );
             }
-            if (fc == 0 || Math.abs(fc) <= tol || error <= tol) {
+            boolean done = fc == 0
+        || (falsePosition ? Math.abs(fc) <= tol : error <= tol);
 
-                System.out.printf(
-                    "Root = %.10f%nIterations = %d%n",
-                    c, i
-                );
+if (done) {
+    System.out.printf(
+        "Root = %.10f%nf(c) = %.6e%nIterations = %d%n",
+        c, fc, i);
 
-                return;
-            }
-
+    if (Math.abs(fc) > Math.sqrt(tol)) {
+        System.out.println(
+            "Warning: f(c) is not close to zero. Check this root.");
+    }
+    return;
+}
             if (Math.signum(fa) != Math.signum(fc)) {
 
                 b = c;
