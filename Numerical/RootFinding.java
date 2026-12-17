@@ -1,4 +1,3 @@
-
 import java.util.function.DoubleUnaryOperator;
 
 public class RootFinding {
@@ -81,7 +80,7 @@ public class RootFinding {
 
             double fc = FunctionParser.eval(f, c);
 
-            double error = previousWidth;
+            double error = falsePosition ? (b - a) : previousWidth;
 
             System.out.printf(
                 "%-5d %-14.8f %-14.8f %-14.8f %-14.6e %-14.6e%n",
@@ -177,10 +176,10 @@ public class RootFinding {
 
             double d = FunctionParser.eval(df, x);
 
-            if (Math.abs(d) < 1e-12) {
+            if (d == 0) {
 
                 throw new ArithmeticException(
-                    "Derivative is too close to zero. Try another initial guess."
+                    "Derivative is zero. Try another initial guess."
                 );
             }
 
@@ -262,15 +261,10 @@ public class RootFinding {
 
             double denominator = f1 - f0;
 
-            double scale = Math.max(
-                1.0,
-                Math.max(Math.abs(f0), Math.abs(f1))
-            );
-
-            if (Math.abs(denominator) <= 1e-12 * scale) {
+            if (denominator == 0) {
 
                 throw new ArithmeticException(
-                    "Secant denominator is too close to zero."
+                    "Secant denominator is zero."
                 );
             }
 
@@ -313,4 +307,3 @@ public class RootFinding {
         );
     }
 }
-
