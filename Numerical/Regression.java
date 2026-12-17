@@ -85,7 +85,11 @@ public class Regression {
             sxy += dx * (Y[i] - meanY);
             sxx += dx * dx;
         }
-
+        if (!Double.isFinite(sxx) || !Double.isFinite(sxy) || sxx == 0) {
+            throw new ArithmeticException(
+                "The x or y values are too large or too close to fit a line."
+            );
+        }
         // Calculate slope and intercept
         double slope = sxy / sxx;
 
