@@ -50,7 +50,7 @@ public class RootFinding {
         );
 
         double c = 0;
-
+        double startScale = Math.max(Math.abs(fa), Math.abs(fb));
         for (int i = 1; i <= max; i++) {
 
             double previousWidth = (b - a) / 2.0;
@@ -87,7 +87,11 @@ public class RootFinding {
                 "%-5d %-14.8f %-14.8f %-14.8f %-14.6e %-14.6e%n",
                 i, a, b, c, fc, error
             );
-
+            if (error <= tol && Math.abs(fc) > startScale) {
+                throw new ArithmeticException(
+                    "No root found: possible discontinuity near x = " + c
+                );
+            }
             if (fc == 0 || Math.abs(fc) <= tol || error <= tol) {
 
                 System.out.printf(
