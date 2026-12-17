@@ -1,1 +1,14 @@
+Test 1:
+Function: x^2-9
+Initial Guess: 2
 
+Test 2:
+Function: x^3-x-2
+Initial Guess: 1.5
+
+Test 3:
+Function: cos(x)-x
+Initial Guess: 0.5
+
+Tolerance: 0.0001
+Max Iterations: 1000
