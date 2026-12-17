@@ -1,4 +1,3 @@
-
 public class Regression {
 
     public static void regression(int type) {
@@ -52,44 +51,45 @@ public class Regression {
             Y[i] = (type == 5) ? y[i] : Math.log(y[i]);
         }
 
-        // Calculate summations
-        double sx = 0;
-        double sy = 0;
+        // All x values identical means no line can be fitted
+        boolean sameX = true;
+
+        double meanX = 0;
+        double meanY = 0;
+
+        for (int i = 0; i < n; i++) {
+
+            if (X[i] != X[0]) {
+                sameX = false;
+            }
+
+            meanX += X[i] / n;
+            meanY += Y[i] / n;
+        }
+
+        if (sameX) {
+
+            throw new ArithmeticException(
+                "The transformed x values are identical."
+            );
+        }
+
+        // Summations around the means (less rounding error)
         double sxy = 0;
         double sxx = 0;
 
         for (int i = 0; i < n; i++) {
 
-            sx += X[i];
-            sy += Y[i];
+            double dx = X[i] - meanX;
 
-            sxy += X[i] * Y[i];
-            sxx += X[i] * X[i];
-        }
-
-        double denominator = n * sxx - sx * sx;
-
-        double scale = Math.max(
-            1.0,
-            Math.max(
-                Math.abs(n * sxx),
-                Math.abs(sx * sx)
-            )
-        );
-
-        if (Math.abs(denominator) <= 1e-12 * scale) {
-
-            throw new ArithmeticException(
-                "The transformed x values are identical or too close."
-            );
+            sxy += dx * (Y[i] - meanY);
+            sxx += dx * dx;
         }
 
         // Calculate slope and intercept
-        double slope =
-            (n * sxy - sx * sy) / denominator;
+        double slope = sxy / sxx;
 
-        double intercept =
-            (sy - slope * sx) / n;
+        double intercept = meanY - slope * meanX;
 
         // Convert parameters
         double a = (type == 5)
@@ -182,7 +182,15 @@ public class Regression {
         );
 
         // R squared
-        if (sst > 0) {
+        boolean sameY = true;
+
+        for (double value : y) {
+            if (value != y[0]) {
+                sameY = false;
+            }
+        }
+
+        if (!sameY && sst > 0) {
 
             double rSquared = 1 - (sse / sst);
 
@@ -252,4 +260,3 @@ public class Regression {
         }
     }
 }
-
