@@ -240,7 +240,23 @@ public class FunctionParser {
             }
 
             if (hasDigit) {
+                // Scientific notation, such as 1e-3
+                if (pos < s.length() && s.charAt(pos) == 'e') {
+                    int p = pos + 1;
 
+                    if (p < s.length()
+                        && (s.charAt(p) == '+' || s.charAt(p) == '-')) {
+                        p++;
+                    }
+
+                    if (p < s.length() && Character.isDigit(s.charAt(p))) {
+                        while (p < s.length()
+                            && Character.isDigit(s.charAt(p))) {
+                            p++;
+                        }
+                        pos = p;
+                    }
+                }
                 double number;
 
                 try {
