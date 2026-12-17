@@ -3,7 +3,7 @@ public class Regression {
     public static void regression(int type) {
 
         int n = InputHelper.readInt(
-            "Number of points: ", 2, 1000
+                "Number of points: ", 2, 1000
         );
 
         double[] x = new double[n];
@@ -18,25 +18,25 @@ public class Regression {
             while (true) {
 
                 x[i] = InputHelper.readDouble(
-                    "x[" + (i + 1) + "]: "
+                        "x[" + (i + 1) + "]: "
                 );
 
                 y[i] = InputHelper.readDouble(
-                    "y[" + (i + 1) + "]: "
+                        "y[" + (i + 1) + "]: "
                 );
 
                 if (type == 6 && y[i] <= 0) {
 
                     System.out.println(
-                        "Exponential regression requires y > 0."
+                            "Exponential regression requires y > 0."
                     );
 
                 } else if (
-                    type == 7 && (x[i] <= 0 || y[i] <= 0)
+                        type == 7 && (x[i] <= 0 || y[i] <= 0)
                 ) {
 
                     System.out.println(
-                        "Power regression requires x > 0 and y > 0."
+                            "Power regression requires x > 0 and y > 0."
                     );
 
                 } else {
@@ -70,7 +70,7 @@ public class Regression {
         if (sameX) {
 
             throw new ArithmeticException(
-                "The transformed x values are identical."
+                    "The transformed x values are identical."
             );
         }
 
@@ -87,7 +87,7 @@ public class Regression {
         }
         if (!Double.isFinite(sxx) || !Double.isFinite(sxy) || sxx == 0) {
             throw new ArithmeticException(
-                "The x or y values are too large or too close to fit a line."
+                    "The x or y values are too large or too close to fit a line."
             );
         }
         // Calculate slope and intercept
@@ -97,15 +97,15 @@ public class Regression {
 
         // Convert parameters
         double a = (type == 5)
-            ? intercept
-            : Math.exp(intercept);
+                ? intercept
+                : Math.exp(intercept);
 
         double b = slope;
 
         if (!Double.isFinite(a) || !Double.isFinite(b)) {
 
             throw new ArithmeticException(
-                "Invalid regression coefficients."
+                    "Invalid regression coefficients."
             );
         }
 
@@ -115,22 +115,22 @@ public class Regression {
         if (type == 5) {
 
             System.out.printf(
-                "Model: y = %.6f + (%.6f)x%n",
-                a, b
+                    "Model: y = %.6g + (%.6g)x%n",
+                    a, b
             );
 
         } else if (type == 6) {
 
             System.out.printf(
-                "Model: y = %.6f * e^(%.6fx)%n",
-                a, b
+                    "Model: y = %.6g * e^(%.6gx)%n",
+                    a, b
             );
 
         } else {
 
             System.out.printf(
-                "Model: y = %.6f * x^(%.6f)%n",
-                a, b
+                    "Model: y = %.6g * x^(%.6g)%n",
+                    a, b
             );
         }
 
@@ -147,8 +147,8 @@ public class Regression {
         double sst = 0;
 
         System.out.printf(
-            "%-12s %-12s %-12s %-12s%n",
-            "x", "y", "Predicted", "Error"
+                "%-12s %-12s %-12s %-12s%n",
+                "x", "y", "Predicted", "Error"
         );
 
         // Predictions and errors
@@ -159,7 +159,7 @@ public class Regression {
             if (!Double.isFinite(predicted)) {
 
                 throw new ArithmeticException(
-                    "Prediction is outside the valid numerical range."
+                        "Prediction is outside the valid numerical range."
                 );
             }
 
@@ -170,19 +170,19 @@ public class Regression {
             sst += Math.pow(y[i] - mean, 2);
 
             System.out.printf(
-                "%-12.4f %-12.4f %-12.4f %-12.4f%n",
-                x[i], y[i], predicted, error
+                    "%-12.4f %-12.4f %-12.4f %-12.4f%n",
+                    x[i], y[i], predicted, error
             );
         }
         if (!Double.isFinite(sse) || !Double.isFinite(sst)) {
             throw new ArithmeticException(
-                "The y values are too large to calculate SSE and R^2."
+                    "The y values are too large to calculate SSE and R^2."
             );
         }
         // SSE
         System.out.printf(
-            "%nSum of Squared Errors (SSE) = %.6f%n",
-            sse
+                "%nSum of Squared Errors (SSE) = %.6f%n",
+                sse
         );
 
         // R squared
@@ -199,20 +199,20 @@ public class Regression {
             double rSquared = 1 - (sse / sst);
 
             System.out.printf(
-                "R^2 = %.6f%n",
-                rSquared
+                    "R^2 = %.6f%n",
+                    rSquared
             );
 
         } else {
 
             System.out.println(
-                "R^2 is undefined because all y values are identical."
+                    "R^2 is undefined because all y values are identical."
             );
         }
 
         // Prediction
         String answer = InputHelper.readLine(
-            "Predict a new value? (y/n): "
+                "Predict a new value? (y/n): "
         );
 
         if (answer.equalsIgnoreCase("y")) {
@@ -222,7 +222,7 @@ public class Regression {
             if (type == 7 && value <= 0) {
 
                 throw new IllegalArgumentException(
-                    "Power regression requires x > 0."
+                        "Power regression requires x > 0."
                 );
             }
 
@@ -231,23 +231,23 @@ public class Regression {
             if (!Double.isFinite(result)) {
 
                 throw new ArithmeticException(
-                    "Prediction is outside the valid numerical range."
+                        "Prediction is outside the valid numerical range."
                 );
             }
 
             System.out.printf(
-                "Predicted y = %.6f%n",
-                result
+                    "Predicted y = %.6f%n",
+                    result
             );
         }
     }
 
     // Prediction function
     public static double predict(
-        int type,
-        double a,
-        double b,
-        double x
+            int type,
+            double a,
+            double b,
+            double x
     ) {
 
         if (type == 5) {
