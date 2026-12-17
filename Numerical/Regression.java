@@ -1,1 +1,251 @@
 
+public class Regression {
+
+    public static void regression(int type) {
+
+        int n = InputHelper.readInt(
+            "Number of points: ", 2, 1000
+        );
+
+        double[] x = new double[n];
+        double[] y = new double[n];
+
+        double[] X = new double[n];
+        double[] Y = new double[n];
+
+        // Read dataset
+        for (int i = 0; i < n; i++) {
+
+            while (true) {
+
+                x[i] = InputHelper.readDouble(
+                    "x[" + (i + 1) + "]: "
+                );
+
+                y[i] = InputHelper.readDouble(
+                    "y[" + (i + 1) + "]: "
+                );
+
+                if (type == 6 && y[i] <= 0) {
+
+                    System.out.println(
+                        "Exponential regression requires y > 0."
+                    );
+
+                } else if (
+                    type == 7 && (x[i] <= 0 || y[i] <= 0)
+                ) {
+
+                    System.out.println(
+                        "Power regression requires x > 0 and y > 0."
+                    );
+
+                } else {
+
+                    break;
+                }
+            }
+
+            // Transform data
+            X[i] = (type == 7) ? Math.log(x[i]) : x[i];
+
+            Y[i] = (type == 5) ? y[i] : Math.log(y[i]);
+        }
+
+        // Calculate summations
+        double sx = 0;
+        double sy = 0;
+        double sxy = 0;
+        double sxx = 0;
+
+        for (int i = 0; i < n; i++) {
+
+            sx += X[i];
+            sy += Y[i];
+
+            sxy += X[i] * Y[i];
+            sxx += X[i] * X[i];
+        }
+
+        double denominator = n * sxx - sx * sx;
+
+        double scale = Math.max(
+            1.0,
+            Math.max(
+                Math.abs(n * sxx),
+                Math.abs(sx * sx)
+            )
+        );
+
+        if (Math.abs(denominator) <= 1e-12 * scale) {
+
+            throw new ArithmeticException(
+                "The transformed x values are identical or too close."
+            );
+        }
+
+        // Calculate slope and intercept
+        double slope =
+            (n * sxy - sx * sy) / denominator;
+
+        double intercept =
+            (sy - slope * sx) / n;
+
+        // Convert parameters
+        double a = (type == 5)
+            ? intercept
+            : Math.exp(intercept);
+
+        double b = slope;
+
+        if (!Double.isFinite(a) || !Double.isFinite(b)) {
+
+            throw new ArithmeticException(
+                "Invalid regression coefficients."
+            );
+        }
+
+        // Display model
+        System.out.println("\nREGRESSION RESULT");
+
+        if (type == 5) {
+
+            System.out.printf(
+                "Model: y = %.6f + (%.6f)x%n",
+                a, b
+            );
+
+        } else if (type == 6) {
+
+            System.out.printf(
+                "Model: y = %.6f * e^(%.6fx)%n",
+                a, b
+            );
+
+        } else {
+
+            System.out.printf(
+                "Model: y = %.6f * x^(%.6f)%n",
+                a, b
+            );
+        }
+
+        // Calculate mean of original y values
+        double mean = 0;
+
+        for (double value : y) {
+            mean += value;
+        }
+
+        mean /= n;
+
+        double sse = 0;
+        double sst = 0;
+
+        System.out.printf(
+            "%-12s %-12s %-12s %-12s%n",
+            "x", "y", "Predicted", "Error"
+        );
+
+        // Predictions and errors
+        for (int i = 0; i < n; i++) {
+
+            double predicted = predict(type, a, b, x[i]);
+
+            if (!Double.isFinite(predicted)) {
+
+                throw new ArithmeticException(
+                    "Prediction is outside the valid numerical range."
+                );
+            }
+
+            double error = y[i] - predicted;
+
+            sse += error * error;
+
+            sst += Math.pow(y[i] - mean, 2);
+
+            System.out.printf(
+                "%-12.4f %-12.4f %-12.4f %-12.4f%n",
+                x[i], y[i], predicted, error
+            );
+        }
+
+        // SSE
+        System.out.printf(
+            "%nSum of Squared Errors (SSE) = %.6f%n",
+            sse
+        );
+
+        // R squared
+        if (sst > 0) {
+
+            double rSquared = 1 - (sse / sst);
+
+            System.out.printf(
+                "R^2 = %.6f%n",
+                rSquared
+            );
+
+        } else {
+
+            System.out.println(
+                "R^2 is undefined because all y values are identical."
+            );
+        }
+
+        // Prediction
+        String answer = InputHelper.readLine(
+            "Predict a new value? (y/n): "
+        );
+
+        if (answer.equalsIgnoreCase("y")) {
+
+            double value = InputHelper.readDouble("x = ");
+
+            if (type == 7 && value <= 0) {
+
+                throw new IllegalArgumentException(
+                    "Power regression requires x > 0."
+                );
+            }
+
+            double result = predict(type, a, b, value);
+
+            if (!Double.isFinite(result)) {
+
+                throw new ArithmeticException(
+                    "Prediction is outside the valid numerical range."
+                );
+            }
+
+            System.out.printf(
+                "Predicted y = %.6f%n",
+                result
+            );
+        }
+    }
+
+    // Prediction function
+    public static double predict(
+        int type,
+        double a,
+        double b,
+        double x
+    ) {
+
+        if (type == 5) {
+
+            return a + b * x;
+
+        } else if (type == 6) {
+
+            return a * Math.exp(b * x);
+
+        } else {
+
+            return a * Math.pow(x, b);
+        }
+    }
+}
+
