@@ -312,7 +312,5 @@ public class RootFinding {
             x1
         );
     }
-        );
-    }
 }
 
