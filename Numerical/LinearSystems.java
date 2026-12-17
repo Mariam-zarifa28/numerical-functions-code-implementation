@@ -1,4 +1,3 @@
-
 public class LinearSystems {
 
     public static void solve(boolean seidel) {
@@ -31,10 +30,10 @@ public class LinearSystems {
         // Check diagonal elements
         for (int i = 0; i < n; i++) {
 
-            if (Math.abs(A[i][i]) < 1e-14) {
+            if (A[i][i] == 0) {
 
                 throw new ArithmeticException(
-                    "Zero or near-zero diagonal element. Reorder equations."
+                    "Zero diagonal element. Reorder equations."
                 );
             }
         }
@@ -211,4 +210,3 @@ public class LinearSystems {
         return maxResidual;
     }
 }
-
