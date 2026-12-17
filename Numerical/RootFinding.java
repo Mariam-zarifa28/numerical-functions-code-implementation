@@ -254,7 +254,7 @@ public class RootFinding {
             double f0 = FunctionParser.eval(f, x0);
             double f1 = FunctionParser.eval(f, x1);
 
-           if (f1 == 0) {
+            if (f1 == 0) {
 
                 System.out.printf("Root = %.10f%n", x1);
                 return;
@@ -296,7 +296,7 @@ public class RootFinding {
             x0 = x1;
             x1 = x2;
 
-            if (Math.abs(f2) <= tol || error <= tol) {
+            if (f2 == 0 || (error <= tol && Math.abs(f2) <= tol)) {
 
                 System.out.printf(
                     "Root = %.10f%nIterations = %d%n",
@@ -310,6 +310,8 @@ public class RootFinding {
         System.out.printf(
             "Did not converge. Last approximation = %.10f%n",
             x1
+        );
+    }
         );
     }
 }
