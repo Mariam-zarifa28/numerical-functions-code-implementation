@@ -70,7 +70,7 @@ No external numerical computation libraries are required. The numerical algorith
 ```text
 NumericalMethodsProject/
 │
-└── src/
+└── Numerical/
     ├── Main.java
     ├── InputHelper.java
     ├── FunctionParser.java
